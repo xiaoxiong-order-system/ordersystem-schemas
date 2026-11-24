@@ -41,3 +41,4 @@ export * from "./ai-translate.ts";
 export * from "./manager-help-chat.ts";
 export * from "./manage-api-keys.ts";
 export * from "./update-stripe-config.ts";
+export * from "./auth-request-email.ts";
