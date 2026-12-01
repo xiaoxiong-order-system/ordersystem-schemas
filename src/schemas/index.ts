@@ -42,3 +42,4 @@ export * from "./manager-help-chat.ts";
 export * from "./manage-api-keys.ts";
 export * from "./update-stripe-config.ts";
 export * from "./auth-request-email.ts";
+export * from "./import-dishes.ts";

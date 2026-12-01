@@ -6746,6 +6746,29 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _create_dish_core: {
+        Args: {
+          p_allergens_tags: Json
+          p_category_id: number
+          p_descriptions: Json
+          p_image: string
+          p_names: Json
+          p_order_limit: number
+          p_price_rows: Json
+          p_print_tags: Json
+          p_print_text: string
+          p_property_tags: Json
+          p_restaurant_id: number
+          p_sale_channel: string[]
+          p_sale_time_rows: Json
+          p_sku: string
+          p_status: string
+          p_table_limit: number
+          p_tax_rate: string
+          p_yellow_king: Json
+        }
+        Returns: number
+      }
       accept_invitation: { Args: { p_invitation_id: string }; Returns: string }
       add_order_item_printer: {
         Args: {
@@ -6782,6 +6805,15 @@ export type Database = {
       brand_respond_join_request: {
         Args: { p_approve: boolean; p_request_id: string }
         Returns: undefined
+      }
+      bulk_create_dishes: {
+        Args: {
+          p_categories?: Json
+          p_dishes: Json
+          p_restaurant_id: number
+          p_view_tags?: Json
+        }
+        Returns: Json
       }
       can_manage_restaurant_role: {
         Args: { p_restaurant_id: number; p_target_role_id: number }
