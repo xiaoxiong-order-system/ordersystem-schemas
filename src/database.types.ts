@@ -3207,6 +3207,7 @@ export type Database = {
       }
       restaurant_information: {
         Row: {
+          client_url: string | null
           dining_mode: Database["public"]["Enums"]["dining_mode"]
           email: string | null
           full_logo: string | null
@@ -3228,6 +3229,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          client_url?: string | null
           dining_mode?: Database["public"]["Enums"]["dining_mode"]
           email?: string | null
           full_logo?: string | null
@@ -3249,6 +3251,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          client_url?: string | null
           dining_mode?: Database["public"]["Enums"]["dining_mode"]
           email?: string | null
           full_logo?: string | null
