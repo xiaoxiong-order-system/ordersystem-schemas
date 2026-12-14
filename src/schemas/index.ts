@@ -43,3 +43,5 @@ export * from "./manage-api-keys.ts";
 export * from "./update-stripe-config.ts";
 export * from "./auth-request-email.ts";
 export * from "./import-dishes.ts";
+export * from "./bolt-food-webhook.ts";
+export * from "./merchant-update-bolt-order-status.ts";
