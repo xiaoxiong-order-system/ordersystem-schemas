@@ -21,6 +21,9 @@ const XiaoxiongPlatformOrderItemSchema = z.object({
 export const CreateXiaoxiongPlatformOrderInputSchema = z.object({
   // 平台自己的订单号，去掉首尾空格后 1–64 位；platform = 'xiaoxiong' 下所有餐厅唯一，重复提交不会重复建单
   platform_order_id: z.string().trim().min(1).max(64),
+  // 门店取餐号（短号，给店员叫号 / 小票展示），由平台生成，原样保存（保留前导零）；去掉首尾空格后 1–64 位。
+  // 选填，不传 / null 时沿用 platform_order_id
+  platform_order_name: z.string().trim().min(1).max(64).nullable().optional(),
   restaurant_id: z.number().int().positive(),
   fulfillment_type: z.enum(["pickup", "delivery"]),
   payment_status: z.enum(["unpaid", "paid"]).optional(),
@@ -57,8 +60,9 @@ export type CreateXiaoxiongPlatformOrderInput = z.infer<typeof CreateXiaoxiongPl
 export const CreateXiaoxiongPlatformOrderResponseSchema = z.object({
   ok: z.literal(true),
   order_id: z.number().int(),
-  // 调用方传入的订单号（去掉首尾空格后），platform_order_name 同值
+  // 调用方传入的订单号（去掉首尾空格后）
   platform_order_id: z.string(),
+  // 调用方传入的取餐号；没传时与 platform_order_id 同值
   platform_order_name: z.string(),
   restaurant_id: z.number().int(),
   total_price: z.number(),
