@@ -37,6 +37,8 @@ export const MerchantUpdateBoltOrderStatusResponseSchema = z.object({
   cancel_reason: z.string().nullable(),
   cancelled_at:  z.string().nullable(),
   cancelled_by:  z.string().nullable(),
+  // 接单时选择的总制作时长（秒）；null = 不指定 / 没有
+  prep_time_seconds: z.number().int().positive().nullable(),
 });
 export type MerchantUpdateBoltOrderStatusResponse = z.infer<typeof MerchantUpdateBoltOrderStatusResponseSchema>;
 

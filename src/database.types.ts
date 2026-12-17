@@ -1721,6 +1721,7 @@ export type Database = {
           platform_order_id: string
           platform_order_name: string | null
           postal_code: string | null
+          prep_time_seconds: number | null
           raw_status: string | null
           refund_account: string | null
           refund_amount: number | null
@@ -1763,6 +1764,7 @@ export type Database = {
           platform_order_id: string
           platform_order_name?: string | null
           postal_code?: string | null
+          prep_time_seconds?: number | null
           raw_status?: string | null
           refund_account?: string | null
           refund_amount?: number | null
@@ -1805,6 +1807,7 @@ export type Database = {
           platform_order_id?: string
           platform_order_name?: string | null
           postal_code?: string | null
+          prep_time_seconds?: number | null
           raw_status?: string | null
           refund_account?: string | null
           refund_amount?: number | null
