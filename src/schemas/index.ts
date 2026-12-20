@@ -46,3 +46,5 @@ export * from "./auth-request-email.ts";
 export * from "./import-dishes.ts";
 export * from "./bolt-food-webhook.ts";
 export * from "./merchant-update-bolt-order-status.ts";
+
+export * from "./eats-feedback.ts";

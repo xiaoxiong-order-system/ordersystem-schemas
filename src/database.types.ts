@@ -7039,6 +7039,7 @@ export type Database = {
         Args: { p_email: string; p_restaurant_id: number; p_role_id: number }
         Returns: string
       }
+      saas_eats_feedback: { Args: { op: string; actor: string | null; payload: Json }; Returns: Json }
       is_admin: { Args: never; Returns: boolean }
       is_brand_owner: { Args: { p_brand_id: number }; Returns: boolean }
       is_merchant: { Args: never; Returns: boolean }
