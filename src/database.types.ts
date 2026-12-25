@@ -2677,6 +2677,7 @@ export type Database = {
       prospect_contact: {
         Row: {
           api_client_id: number | null
+          attribution: Json | null
           created_at: string
           email: string | null
           email_error: string | null
@@ -2698,6 +2699,7 @@ export type Database = {
         }
         Insert: {
           api_client_id?: number | null
+          attribution?: Json | null
           created_at?: string
           email?: string | null
           email_error?: string | null
@@ -2719,6 +2721,7 @@ export type Database = {
         }
         Update: {
           api_client_id?: number | null
+          attribution?: Json | null
           created_at?: string
           email?: string | null
           email_error?: string | null
@@ -7063,6 +7066,8 @@ export type Database = {
         }
         Returns: number
       }
+      pt_admin: { Args: { p: Json }; Returns: Json }
+      pt_report: { Args: { a: string; b: string }; Returns: Json }
       reject_invitation: { Args: { p_invitation_id: string }; Returns: string }
       remove_dish_from_table: {
         Args: {

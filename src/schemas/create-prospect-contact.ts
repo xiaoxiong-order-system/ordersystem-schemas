@@ -14,6 +14,13 @@ const optionalText = (max: number) =>
     .transform((v) => (v ? v : null));
 
 export const CreateProspectContactInputSchema = z.object({
+  // Optional server attribution. An invalid campaign must not invalidate an inquiry.
+  attribution: z.object({
+    entry: z.enum(['direct','existing','new','application']),
+    utm_source: z.enum(['instagram','facebook','google','email','referral']).optional(),
+    utm_medium: z.enum(['paid_social','cpc','email','referral']).optional(),
+    utm_campaign: z.string().regex(/^[a-z][a-z0-9_-]{1,39}$/).optional(),
+  }).optional().catch(undefined),
   name: optionalText(80),
   email: z.string().trim().max(254).optional().nullable()
     .transform((v) => (v ? v : null))
