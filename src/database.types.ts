@@ -6879,10 +6879,19 @@ export type Database = {
         Returns: undefined
       }
       claim_table_password: { Args: { p_table_id: number }; Returns: string }
-      clean_table_and_record: {
-        Args: { p_restaurant_id: number; p_table_id: number; p_user_id: string }
-        Returns: undefined
-      }
+      clean_table_and_record:
+        | {
+            Args: { p_restaurant_id: number; p_table_id: number }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              p_restaurant_id: number
+              p_table_id: number
+              p_user_id: string
+            }
+            Returns: undefined
+          }
       create_category: {
         Args: {
           p_enable?: boolean
@@ -7094,15 +7103,6 @@ export type Database = {
       my_restaurant_permissions: {
         Args: { p_restaurant_id: number }
         Returns: string[]
-      }
-      place_order: {
-        Args: {
-          p_items: Json
-          p_note_description?: string
-          p_note_name?: string
-          p_table_id: number
-        }
-        Returns: number
       }
       reject_invitation: { Args: { p_invitation_id: string }; Returns: string }
       remove_dish_from_table: {
