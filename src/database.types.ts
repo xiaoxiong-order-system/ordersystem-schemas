@@ -159,30 +159,36 @@ export type Database = {
       }
       api_function: {
         Row: {
+          allow_publishable: boolean
           created_at: string
           created_by: string | null
           description: string | null
           enable: boolean
           id: number
           name: string
+          require_key: boolean
           updated_at: string
         }
         Insert: {
+          allow_publishable?: boolean
           created_at?: string
           created_by?: string | null
           description?: string | null
           enable?: boolean
           id?: number
           name: string
+          require_key?: boolean
           updated_at?: string
         }
         Update: {
+          allow_publishable?: boolean
           created_at?: string
           created_by?: string | null
           description?: string | null
           enable?: boolean
           id?: number
           name?: string
+          require_key?: boolean
           updated_at?: string
         }
         Relationships: [
@@ -197,6 +203,7 @@ export type Database = {
       }
       api_key: {
         Row: {
+          allow_client_url: boolean
           client_id: number
           created_at: string
           created_by: string | null
@@ -205,13 +212,17 @@ export type Database = {
           id: number
           key_hash: string
           key_prefix: string
+          key_type: string
           last_used_at: string | null
           name: string | null
+          public_key: string | null
+          rate_limit_per_minute: number | null
           restaurant_scope: string
           revoked_at: string | null
           updated_at: string
         }
         Insert: {
+          allow_client_url?: boolean
           client_id: number
           created_at?: string
           created_by?: string | null
@@ -220,13 +231,17 @@ export type Database = {
           id?: number
           key_hash: string
           key_prefix: string
+          key_type?: string
           last_used_at?: string | null
           name?: string | null
+          public_key?: string | null
+          rate_limit_per_minute?: number | null
           restaurant_scope?: string
           revoked_at?: string | null
           updated_at?: string
         }
         Update: {
+          allow_client_url?: boolean
           client_id?: number
           created_at?: string
           created_by?: string | null
@@ -235,8 +250,11 @@ export type Database = {
           id?: number
           key_hash?: string
           key_prefix?: string
+          key_type?: string
           last_used_at?: string | null
           name?: string | null
+          public_key?: string | null
+          rate_limit_per_minute?: number | null
           restaurant_scope?: string
           revoked_at?: string | null
           updated_at?: string
@@ -281,6 +299,29 @@ export type Database = {
           },
           {
             foreignKeyName: "api_key_function_key_id_fkey"
+            columns: ["key_id"]
+            isOneToOne: false
+            referencedRelation: "api_key"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      api_key_origin: {
+        Row: {
+          key_id: number
+          origin: string
+        }
+        Insert: {
+          key_id: number
+          origin: string
+        }
+        Update: {
+          key_id?: number
+          origin?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_key_origin_key_id_fkey"
             columns: ["key_id"]
             isOneToOne: false
             referencedRelation: "api_key"
@@ -7261,6 +7302,22 @@ export type Database = {
           key_prefix: string
           restaurant_ids: number[]
           restaurant_scope: string
+        }[]
+      }
+      verify_publishable_key: {
+        Args: {
+          p_client_ip: string
+          p_function_name: string
+          p_key_hash: string
+          p_origin: string
+        }
+        Returns: {
+          client_id: number
+          key_id: number
+          key_prefix: string
+          restaurant_ids: number[]
+          restaurant_scope: string
+          status: string
         }[]
       }
       verify_table_password: {
