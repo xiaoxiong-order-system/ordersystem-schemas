@@ -159,6 +159,7 @@ export type Database = {
       }
       api_function: {
         Row: {
+          allow_client_url: boolean
           allow_publishable: boolean
           created_at: string
           created_by: string | null
@@ -166,10 +167,12 @@ export type Database = {
           enable: boolean
           id: number
           name: string
+          origin_mode: string
           require_key: boolean
           updated_at: string
         }
         Insert: {
+          allow_client_url?: boolean
           allow_publishable?: boolean
           created_at?: string
           created_by?: string | null
@@ -177,10 +180,12 @@ export type Database = {
           enable?: boolean
           id?: number
           name: string
+          origin_mode?: string
           require_key?: boolean
           updated_at?: string
         }
         Update: {
+          allow_client_url?: boolean
           allow_publishable?: boolean
           created_at?: string
           created_by?: string | null
@@ -188,6 +193,7 @@ export type Database = {
           enable?: boolean
           id?: number
           name?: string
+          origin_mode?: string
           require_key?: boolean
           updated_at?: string
         }
@@ -197,6 +203,39 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "user"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      api_function_origin: {
+        Row: {
+          enable: boolean
+          function_id: number
+          origin_id: number
+        }
+        Insert: {
+          enable?: boolean
+          function_id: number
+          origin_id: number
+        }
+        Update: {
+          enable?: boolean
+          function_id?: number
+          origin_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_function_origin_function_id_fkey"
+            columns: ["function_id"]
+            isOneToOne: false
+            referencedRelation: "api_function"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "api_function_origin_origin_id_fkey"
+            columns: ["origin_id"]
+            isOneToOne: false
+            referencedRelation: "api_origin"
             referencedColumns: ["id"]
           },
         ]
@@ -358,6 +397,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      api_origin: {
+        Row: {
+          created_at: string
+          id: number
+          name: string
+          origin: string
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          name: string
+          origin: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          name?: string
+          origin?: string
+        }
+        Relationships: []
       }
       brand: {
         Row: {
@@ -6877,6 +6937,13 @@ export type Database = {
           p_service: string
         }
         Returns: undefined
+      }
+      check_function_origin: {
+        Args: { p_function_name: string; p_origin: string }
+        Returns: {
+          enforced: boolean
+          status: string
+        }[]
       }
       claim_table_password: { Args: { p_table_id: number }; Returns: string }
       clean_table_and_record:
