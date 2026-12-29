@@ -23,26 +23,36 @@
 //    已有授权保留但立即不生效。
 // 7. `origins` / `rate_limit_per_minute` / `allow_client_url` 只用于 publishable key，对 secret key 传了返回 400。
 //    餐厅范围（all / listed）两种 key 都可选，由管理员判断，接口不限制。
+// 8. 按函数管理网址白名单（与上面 key 的 `origins` 无关，前端不需要带 key）：网址清单（*_origin）每个网址只存一份，
+//    与函数多对多绑定。`set_function_origins` 整体替换一个函数的绑定，`update_function_origin` 只启用 / 停用一个绑定。
+//    改网址后所有绑定的函数同时生效；还有绑定（含已停用）的网址不能删除，返回 409。
+//    `origin_mode = enforce` 且没有启用的绑定、`allow_client_url` 也没开时，所有网址都被拒绝。
+//    只有代码接入了 check_function_origin 的函数才会真正检查。
 //
 // 成功响应（200）：
 // - `list`                → `{ clients: ApiClientWithKeys[] }`
-// - `list_functions`      → `{ functions: ApiFunction[] }`（按 name 升序）
-// - `create_function` / `update_function` → `{ function: ApiFunction }`
+// - `list_functions`      → `{ functions: ApiFunction[] }`（按 name 升序，含各函数绑定的网址）
+// - `create_function` / `update_function` / `set_function_origins` / `update_function_origin` → `{ function: ApiFunction }`
+// - `list_origins`        → `{ origins: ApiOrigin[] }`（按 id 升序，含各网址绑定的函数）
+// - `create_origin` / `update_origin` → `{ origin: ApiOrigin }`
+// - `delete_origin`       → `{ success: true }`
 // - `create_client` / `update_client` → `{ client: ApiClient }`
 // - `create_key`          → `{ key: ApiKeySummary, api_key: string }`（明文仅此一次）
 // - `update_key` / `set_key_functions` / `set_key_restaurants` / `set_key_origins` / `revoke_key` → `{ key: ApiKeySummary }`
-// 错误码：400（校验失败 / 餐厅不存在 / 函数未登记 / 函数不允许 publishable key / secret key 传了 publishable 专用字段）/ 401（未登录）/ 403（非管理员）/
-// 404（function / client / key 不存在）/ 409（函数名或调用方名重复 / key 已吊销）/ 500（数据库错误）
+// 错误码：400（校验失败 / 餐厅不存在 / 绑定的网址不存在 / 函数未登记 / 函数不允许 publishable key / secret key 传了 publishable 专用字段）/ 401（未登录）/ 403（非管理员）/
+// 404（function / client / key / origin 或绑定不存在）/ 409（函数名、调用方名或网址重复 / key 已吊销 / 网址还有函数在用）/ 500（数据库错误）
 
 import { z } from "zod";
 
 const FunctionNameSchema = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "must be an edge function directory name");
 const RestaurantScopeSchema = z.enum(["all", "listed"]);
 const KeyTypeSchema = z.enum(["secret", "publishable"]);
+// off = 不检查；log = 只记录不拦截；enforce = 不在名单里就拒绝
+const OriginModeSchema = z.enum(["off", "log", "enforce"]);
 
 // 网址白名单的一项：协议://域名[:端口]，或子域名通配 https://*.example.com（不含 example.com 本身）。
 // 自动去首尾空格、转小写、去结尾斜杠和默认端口（浏览器的 Origin 不带默认端口）；带路径的拒绝。
-// 正则与数据库约束 api_key_origin_origin_check 一致
+// 正则与数据库约束 api_key_origin_origin_check、api_origin_origin_check 一致
 const OriginSchema = z.string()
   .transform((v) =>
     v.trim().toLowerCase().replace(/\/$/, "").replace(/^(https:\/\/.*):443$/, "$1").replace(/^(http:\/\/.*):80$/, "$1")
@@ -65,8 +75,12 @@ export const ManageApiKeysInputSchema = z.discriminatedUnion("action", [
     enable: z.boolean().optional(),
     // 默认 false；true = publishable key 也可以调用
     allow_publishable: z.boolean().optional(),
-    // 默认 true；false = 过渡期，不带 key 也放行（只对代码里读取此开关的函数有效）
+    // 默认 true；false = 不需要 key 的公开函数（只用网址白名单管理的函数传 false）
     require_key: z.boolean().optional(),
+    // 默认 off
+    origin_mode: OriginModeSchema.optional(),
+    // 默认 false；true = 所有餐厅的 client_url 自动算进本函数的网址白名单，只给顾客端函数打开
+    allow_client_url: z.boolean().optional(),
   }),
   z.object({
     action: z.literal("update_function"),
@@ -75,6 +89,43 @@ export const ManageApiKeysInputSchema = z.discriminatedUnion("action", [
     enable: z.boolean().optional(),
     allow_publishable: z.boolean().optional(),
     require_key: z.boolean().optional(),
+    origin_mode: OriginModeSchema.optional(),
+    allow_client_url: z.boolean().optional(),
+  }),
+  // 整体替换：不在列表里的绑定会解除；[] = 解除全部
+  z.object({
+    action: z.literal("set_function_origins"),
+    function_id: z.number().int().positive(),
+    origins: z.array(z.object({
+      origin_id: z.number().int().positive(),
+      // 必填，避免漏传时把已停用的绑定重新打开
+      enable: z.boolean(),
+    })).refine(
+      (list) => new Set(list.map((o) => o.origin_id)).size === list.length,
+      "origin_id must be unique",
+    ),
+  }),
+  z.object({
+    action: z.literal("update_function_origin"),
+    function_id: z.number().int().positive(),
+    origin_id: z.number().int().positive(),
+    enable: z.boolean(),
+  }),
+  z.object({ action: z.literal("list_origins") }),
+  z.object({
+    action: z.literal("create_origin"),
+    name: z.string().trim().min(1),
+    origin: OriginSchema,
+  }),
+  z.object({
+    action: z.literal("update_origin"),
+    origin_id: z.number().int().positive(),
+    name: z.string().trim().min(1).optional(),
+    origin: OriginSchema.optional(),
+  }),
+  z.object({
+    action: z.literal("delete_origin"),
+    origin_id: z.number().int().positive(),
   }),
   z.object({
     action: z.literal("create_client"),
@@ -146,11 +197,35 @@ export const ApiFunctionSchema = z.object({
   enable: z.boolean(),
   allow_publishable: z.boolean(),
   require_key: z.boolean(),
+  origin_mode: OriginModeSchema,
+  allow_client_url: z.boolean(),
   created_by: z.string().nullable(),
   created_at: z.string(),
+  // 只改绑定（set_function_origins / update_function_origin）时不变
   updated_at: z.string(),
+  // 绑定的网址，按 origin_id 升序；enable = false 表示该绑定已停用
+  origins: z.array(z.object({
+    origin_id: z.number().int(),
+    name: z.string(),
+    origin: z.string(),
+    enable: z.boolean(),
+  })),
 });
 export type ApiFunction = z.infer<typeof ApiFunctionSchema>;
+
+export const ApiOriginSchema = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  origin: z.string(),
+  created_at: z.string(),
+  // 绑定的函数，按函数名升序
+  functions: z.array(z.object({
+    function_id: z.number().int(),
+    name: z.string(),
+    enable: z.boolean(),
+  })),
+});
+export type ApiOrigin = z.infer<typeof ApiOriginSchema>;
 
 export const ApiClientSchema = z.object({
   id: z.number().int(),
